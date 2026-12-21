@@ -1,6 +1,6 @@
-heroic-games-launcher-bin
-steam
-lutris
+#heroic-games-launcher-bin
+#steam
+#lutris
 wine
 wine-mono
 wine-gecko

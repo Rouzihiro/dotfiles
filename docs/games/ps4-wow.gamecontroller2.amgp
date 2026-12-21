@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<gamecontroller configversion="19" appversion="3.5.1">
+<gamecontroller configversion="19" appversion="3.6.2">
     <!--The SDL name for a joystick is included for informational purposes only.-->
     <sdlname>PS4 Controller</sdlname>
     <!--The Unique ID for a joystick is included for informational purposes only.-->
@@ -19,26 +19,10 @@
     <sets>
         <set index="1">
             <stick index="1">
-                <stickbutton index="3">
-                    <slots>
-                        <slot>
-                            <code>0x45</code>
-                            <mode>keyboard</mode>
-                        </slot>
-                    </slots>
-                </stickbutton>
                 <stickbutton index="1">
                     <slots>
                         <slot>
                             <code>0x57</code>
-                            <mode>keyboard</mode>
-                        </slot>
-                    </slots>
-                </stickbutton>
-                <stickbutton index="7">
-                    <slots>
-                        <slot>
-                            <code>0x51</code>
                             <mode>keyboard</mode>
                         </slot>
                     </slots>
@@ -51,20 +35,36 @@
                         </slot>
                     </slots>
                 </stickbutton>
-            </stick>
-            <stick index="2">
-                <stickbutton index="3">
+                <stickbutton index="7">
                     <slots>
                         <slot>
-                            <code>0x44</code>
+                            <code>0x51</code>
                             <mode>keyboard</mode>
                         </slot>
                     </slots>
                 </stickbutton>
+                <stickbutton index="3">
+                    <slots>
+                        <slot>
+                            <code>0x45</code>
+                            <mode>keyboard</mode>
+                        </slot>
+                    </slots>
+                </stickbutton>
+            </stick>
+            <stick index="2">
                 <stickbutton index="1">
                     <slots>
                         <slot>
                             <code>1</code>
+                            <mode>mousemovement</mode>
+                        </slot>
+                    </slots>
+                </stickbutton>
+                <stickbutton index="5">
+                    <slots>
+                        <slot>
+                            <code>2</code>
                             <mode>mousemovement</mode>
                         </slot>
                     </slots>
@@ -77,20 +77,20 @@
                         </slot>
                     </slots>
                 </stickbutton>
-                <stickbutton index="5">
+                <stickbutton index="3">
                     <slots>
                         <slot>
-                            <code>2</code>
-                            <mode>mousemovement</mode>
+                            <code>0x44</code>
+                            <mode>keyboard</mode>
                         </slot>
                     </slots>
                 </stickbutton>
             </stick>
             <dpad index="1">
-                <dpadbutton index="2">
+                <dpadbutton index="4">
                     <slots>
                         <slot>
-                            <code>0x1000001</code>
+                            <code>0x39</code>
                             <mode>keyboard</mode>
                         </slot>
                     </slots>
@@ -103,10 +103,10 @@
                         </slot>
                     </slots>
                 </dpadbutton>
-                <dpadbutton index="4">
+                <dpadbutton index="2">
                     <slots>
                         <slot>
-                            <code>0x39</code>
+                            <code>0x1000001</code>
                             <mode>keyboard</mode>
                         </slot>
                     </slots>
@@ -144,35 +144,18 @@
                     </slots>
                 </triggerbutton>
             </trigger>
-            <button index="9">
+            <button index="5">
                 <slots>
                     <slot>
-                        <code>1</code>
-                        <mode>mousebutton</mode>
-                    </slot>
-                </slots>
-            </button>
-            <button index="10">
-                <toggle>true</toggle>
-                <slots>
-                    <slot>
-                        <code>0x35</code>
+                        <code>0x42</code>
                         <mode>keyboard</mode>
                     </slot>
                 </slots>
             </button>
-            <button index="3">
+            <button index="7">
                 <slots>
                     <slot>
-                        <code>0x31</code>
-                        <mode>keyboard</mode>
-                    </slot>
-                </slots>
-            </button>
-            <button index="4">
-                <slots>
-                    <slot>
-                        <code>0x34</code>
+                        <code>0x5d</code>
                         <mode>keyboard</mode>
                     </slot>
                 </slots>
@@ -185,34 +168,28 @@
                     </slot>
                 </slots>
             </button>
+            <button index="10">
+                <toggle>true</toggle>
+                <slots>
+                    <slot>
+                        <code>0x35</code>
+                        <mode>keyboard</mode>
+                    </slot>
+                </slots>
+            </button>
+            <button index="11">
+                <toggle>true</toggle>
+                <slots>
+                    <slot>
+                        <code>0x36</code>
+                        <mode>keyboard</mode>
+                    </slot>
+                </slots>
+            </button>
             <button index="2">
                 <slots>
                     <slot>
                         <code>0x33</code>
-                        <mode>keyboard</mode>
-                    </slot>
-                </slots>
-            </button>
-            <button index="7">
-                <slots>
-                    <slot>
-                        <code>0x2d</code>
-                        <mode>keyboard</mode>
-                    </slot>
-                </slots>
-            </button>
-            <button index="8">
-                <slots>
-                    <slot>
-                        <code>0x20</code>
-                        <mode>keyboard</mode>
-                    </slot>
-                </slots>
-            </button>
-            <button index="5">
-                <slots>
-                    <slot>
-                        <code>0x42</code>
                         <mode>keyboard</mode>
                     </slot>
                 </slots>
@@ -225,11 +202,34 @@
                     </slot>
                 </slots>
             </button>
-            <button index="11">
-                <toggle>true</toggle>
+            <button index="8">
                 <slots>
                     <slot>
-                        <code>0x36</code>
+                        <code>0x20</code>
+                        <mode>keyboard</mode>
+                    </slot>
+                </slots>
+            </button>
+            <button index="3">
+                <slots>
+                    <slot>
+                        <code>0x31</code>
+                        <mode>keyboard</mode>
+                    </slot>
+                </slots>
+            </button>
+            <button index="9">
+                <slots>
+                    <slot>
+                        <code>1</code>
+                        <mode>mousebutton</mode>
+                    </slot>
+                </slots>
+            </button>
+            <button index="4">
+                <slots>
+                    <slot>
+                        <code>0x34</code>
                         <mode>keyboard</mode>
                     </slot>
                 </slots>
