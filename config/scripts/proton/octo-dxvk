@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+set -e
+
+export PROTONPATH="$HOME/Games/Proton-ARM64/GE-Proton11-19-aarch64"
+export WINEPREFIX="$HOME/Games/umu/wow-arm-dxvk"
+
+export STEAM_COMPAT_DATA_PATH="$WINEPREFIX"
+export STEAM_COMPAT_CLIENT_INSTALL_PATH="$HOME"
+
+export PROTON_USE_ARM64=1
+export FEX_X87REDUCEDPRECISION=1
+
+# Let Proton use DXVK (default graphics backend)
+unset PROTON_USE_WINED3D
+
+# Show DXVK information if it loads
+export DXVK_HUD=devinfo,fps
+export PROTON_LOG=1
+
+exec "$PROTONPATH/proton" run "$HOME/Games/wow/VanillaFixes.exe" --no-upgrade
