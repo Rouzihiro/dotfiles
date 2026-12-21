@@ -16,7 +16,7 @@ exec /usr/libexec/polkit-gnome-authentication-agent-1
 # exec dbus-update-activation-environment --all
 # exec dbus-update-activation-environment XDG_CURRENT_DESKTOP=sway
 #
-exec pipewire
+#exec pipewire
 #exec pipewire-pulse
 #exec wireplumber
 

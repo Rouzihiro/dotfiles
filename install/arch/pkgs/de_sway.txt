@@ -5,7 +5,7 @@ swayidle
 #wofi
 i3blocks
 autotiling-rs
-rofi-wayland
+rofi
 foot
 kitty
 mako

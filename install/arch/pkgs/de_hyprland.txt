@@ -5,7 +5,7 @@ hyprpaper
 uwsm
 foot
 #waybar
-rofi-wayland
+rofi
 dunst
 kitty
 wl-clipboard
