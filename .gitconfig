@@ -1,30 +1,34 @@
 [user]
-    email = ryossj@gmail.com
     name = Rouzihiro
-		signingkey = ~/.ssh/id_github.pub
+    email = ryossj@gmail.com
+    signingkey = ~/.ssh/id_github.pub
+
 [gpg]
-	format = ssh
+    format = ssh
+
 [commit]
-	gpgsign = true
-	verbose = true
+    gpgsign = true
+    verbose = true
+
 [core]
+    editor = nvim
     pager = delta
-		editor = nvim
+    sshCommand = ssh -i ~/.ssh/id_github -o IdentitiesOnly=yes
+
 [tag]
-	gpgsign = true
+    gpgsign = true
+
 [color]
     ui = auto
-[delta]
-    syntax-theme = none
-    light = false
-    dark = true
-    line-numbers = true
-    navigate = true
+
 [interactive]
     diffFilter = delta --color-only
+
 [include]
     path = ~/git/.gitconfig.d/config
+
 [rerere]
-	enabled = true
+    enabled = true
+
 [merge]
-	conflictStyle = zdiff3
+    conflictStyle = zdiff3
