@@ -1,43 +1,57 @@
-#!/bin/sh
+#!/usr/bin/env bash
 
-# Create secure temp directory
-workdir=$(mktemp -d -t "ocr-XXXXXX") || {
-    notify-send -t 2000 "OCR Screenshot" "Failed to create temp directory"
+set -u
+
+# Detect display server
+if [ "${XDG_SESSION_TYPE:-}" = "wayland" ] ||
+   { [ -n "${WAYLAND_DISPLAY:-}" ] && [ -z "${DISPLAY:-}" ]; }; then
+    BACKEND="wayland"
+elif [ -n "${DISPLAY:-}" ]; then
+    BACKEND="x11"
+else
+    notify-send "OCR Screenshot" "No display server detected"
     exit 1
-}
+fi
 
-timestamp=$(date +%Y%m%d%H%M%S)
-imgname="$workdir/screenshot-${timestamp}.png"
-txtname="$workdir/text-${timestamp}"
+workdir=$(mktemp -d -t "ocr-XXXXXX") || exit 1
+trap 'rm -rf "$workdir"' EXIT
+
+imgname="$workdir/screenshot.png"
+txtname="$workdir/text"
 
 # Capture screenshot
-if ! grim -g "$(slurp)" "$imgname"; then
-    notify-send -t 2000 "OCR Screenshot" "Failed to capture screenshot"
-    rm -rf "$workdir"
+if [ "$BACKEND" = "wayland" ]; then
+    region=$(slurp) || exit 1
+    grim -g "$region" "$imgname" || exit 1
+else
+    region=$(slop -f '%g') || exit 1
+
+    if [ -z "$region" ]; then
+        notify-send "OCR Screenshot" "No region selected"
+        exit 1
+    fi
+
+    maim -g "$region" "$imgname" || exit 1
+fi
+
+# OCR
+if ! tesseract "$imgname" "$txtname" 2>/dev/null; then
+    notify-send "OCR Screenshot" "OCR processing failed"
     exit 1
 fi
 
-# Run OCR (note: tesseract adds .txt extension automatically)
-if ! tesseract "$imgname" "$txtname"; then
-    notify-send -t 2000 "OCR Screenshot" "OCR processing failed"
-    rm -rf "$workdir"
-    exit 1
+output_file="$txtname.txt"
+
+[ -f "$output_file" ] || exit 1
+
+# Clipboard
+if [ "$BACKEND" = "wayland" ]; then
+    wl-copy < "$output_file"
+else
+    xclip -selection clipboard -i < "$output_file"
 fi
 
-# Verify output file exists
-output_file="${txtname}.txt"
-if [ ! -f "$output_file" ]; then
-    notify-send -t 2000 "OCR Screenshot" "No text output generated"
-    rm -rf "$workdir"
-    exit 1
-fi
+ocr_text=$(head -n 1 "$output_file")
+[ -n "$ocr_text" ] || ocr_text="[No text found]"
 
-# Copy to clipboard and get first line
-wl-copy < "$output_file"
-ocr_text=$(head -n 1 "$output_file" 2>/dev/null || echo "[No text found]")
-
-# Send notification
-notify-send -t 2000 "OCR Screenshot" "Copied: ${ocr_text}"
-
-# Cleanup
-rm -rf "$workdir"
+notify-send -t 2000 "OCR Screenshot" "Copied: $ocr_text"

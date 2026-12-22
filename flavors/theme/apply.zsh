@@ -15,6 +15,40 @@ _osyx_write_theme_state() {
   print -r -- "$1" >| "$_OSYX_STATE_FILE" 2>/dev/null || true
 }
 
+_osyx_wallpaper_file() {
+  local theme="$1"
+  local dir="$HOME/Pictures/wallpapers"
+  local theme_dir="$dir/$theme"
+  local -a candidates
+  local raw match
+
+  [[ -d "$dir" ]] || return 1
+
+  # Prefer a random wallpaper from the theme directory
+  if [[ -d "$theme_dir" ]]; then
+    raw="$(find -L "$theme_dir" -type f \
+      \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \) \
+      2>/dev/null)"
+
+    [[ -n "$raw" ]] || return 1
+
+    candidates=("${(@f)raw}")
+
+    print -r -- "${candidates[$((RANDOM % ${#candidates[@]} + 1))]}"
+    return 0
+  fi
+
+  # Fallback: theme.jpg, theme.png, etc.
+  match="$(find -L "$dir" -type f \
+    \( -iname "$theme.jpg" -o -iname "$theme.jpeg" \
+       -o -iname "$theme.png" -o -iname "$theme.webp" \) \
+    -print -quit 2>/dev/null)"
+
+  [[ -n "$match" ]] || return 1
+
+  print -r -- "$match"
+}
+
 _osyx_wallpaper_file_macos() {
   local theme="$1"
   local dir="$HOME/Pictures/wallpapers"
