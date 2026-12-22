@@ -5,7 +5,7 @@
     unadd = reset HEAD
     unstage = reset HEAD --
     whoops = reset HEAD~1 --soft
-    
+
     # workflow shortcuts
     mt = 'mergetool'
     b = 'branch'
@@ -15,28 +15,41 @@
     df = diff
     ck = checkout
     cl = clone
-    
+
     # remote operations
     p = push origin
     pu = pull origin
     pprune = pull --prune
     lsr = ls-remote
-    
+
     # inspection & logging
     w = whatchanged --abbrev-commit
     ls = ls-files
     last = log -1 HEAD
     review = log -p --max-count=1
-    
+
     # commit & rebase
     c = commit -am
     ci = commit -s
     r = rebase -i
     amend = commit --amend
-    
+
     # interactive addition
 		fzf = !fzf-git-show
 		sh = !fzf-git-show
 		fa = "!git add $(git ls-files --modified | fzf -m --preview 'git diff --color -- {1}')"
 		fa2 = "!git ls-files --modified | fzf -m --preview 'git diff --color -- {}' | xargs -r git add"
 		tree = "!clear && git diff --name-only | sed 's|/|/\\n  │  |g; s|^|  └── |'"
+
+    # --- Rey-UI release helpers ---
+    # usage: git rel 0.3.4
+    # creates annotated tag v<version>, pushes it, then lists recent runs
+    rel = "!f() { v=\"$1\"; [ -z \"$v\" ] && { echo \"usage: git rel <version>\"; exit 1; }; git tag -a \"v$v\" -m \"Rey-UI $v\" && git push origin \"v$v\" && gh run list --workflow=release.yml --limit 3; }; f"
+
+    # usage: git dl
+    # shows download counts for every release asset
+    dl = "!gh api repos/Rouzihiro/Gaming_on_Linux/releases --jq '.[] | .tag_name as $t | .assets[] | \"\\($t)\\t\\(.name)\\t\\(.download_count)\"'"
+
+    # usage: git relnotes 0.3.4
+    # opens current release body in nvim and pushes edits back
+    relnotes = "!f() { v=\"$1\"; [ -z \"$v\" ] && { echo \"usage: git relnotes <version>\"; exit 1; }; gh release view \"v$v\" --json body --jq '.body' > /tmp/relnotes.md && nvim /tmp/relnotes.md && gh release edit \"v$v\" --notes-file /tmp/relnotes.md; }; f"
