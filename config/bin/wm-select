@@ -1,0 +1,107 @@
+#!/usr/bin/env bash
+# Arch Linux TTY session selector: Wayland + X11
+set -u
+
+LOG_DIR="${HOME}/.logs"
+DWM_SESSION="${HOME}/.local/share/dwm-titus/start-session"
+
+mkdir -p "$LOG_DIR"
+
+die() {
+    printf 'wm-select: %s\n' "$*" >&2
+    return 1
+}
+
+need() {
+    command -v "$1" >/dev/null 2>&1 || {
+        die "Required command not found: $1"
+        return 1
+    }
+}
+
+launch_logged() {
+    local name="$1"
+    shift
+    local logfile="${LOG_DIR}/${name}.log"
+
+    : > "$logfile"
+    printf 'Starting %s. Log: %s\n' "$name" "$logfile"
+    "$@" >"$logfile" 2>&1
+    local status=$?
+
+    printf '\n%s exited with status %s. Log: %s\n' "$name" "$status" "$logfile"
+    return "$status"
+}
+
+while true; do
+    need fzf || exit 1
+
+    choice="$(
+        printf '%s\n' \
+            ' Qtile (Wayland)' \
+            ' Sway (Wayland)' \
+            ' Hyprland (Wayland)' \
+            '󰍹 DWM-Titus (X11)' \
+            '󰓅 DWM Gaming (X11)' \
+            ' Shell' \
+            '⏻ Reboot' \
+            ' Power off' |
+        fzf --prompt='Session ❯ ' \
+            --height=40% \
+            --layout=reverse \
+            --border \
+            --margin=1 \
+            --pointer='➜'
+    )" || exit 0
+
+    case "$choice" in
+        ' Qtile (Wayland)')
+            need qtile || continue
+            launch_logged qtile qtile start -b wayland
+            ;;
+        ' Sway (Wayland)')
+            need sway || continue
+            launch_logged sway sway
+            ;;
+        ' Hyprland (Wayland)')
+            need Hyprland || continue
+            launch_logged hyprland Hyprland
+            ;;
+        '󰍹 DWM-Titus (X11)')
+            need startx || continue
+            if [[ ! -x "$DWM_SESSION" ]]; then
+                die "DWM-Titus launcher is missing or not executable: $DWM_SESSION"
+                continue
+            fi
+            unset DWM_GAMING_MODE DWM_AUTOSTART_NO_INPUT_WATCH
+            launch_logged dwm startx "$DWM_SESSION" -- -keeptty
+            ;;
+        '󰓅 DWM Gaming (X11)')
+            need startx || continue
+            if [[ ! -x "$DWM_SESSION" ]]; then
+                die "DWM-Titus launcher is missing or not executable: $DWM_SESSION"
+                continue
+            fi
+            export DWM_GAMING_MODE=1
+            export DWM_AUTOSTART_NO_INPUT_WATCH=1
+            launch_logged dwm-gaming startx "$DWM_SESSION" -- -keeptty
+            unset DWM_GAMING_MODE DWM_AUTOSTART_NO_INPUT_WATCH
+            ;;
+        ' Shell')
+            exit 0
+            ;;
+        '⏻ Reboot')
+            need systemctl || continue
+            systemctl reboot
+            exit $?
+            ;;
+        ' Power off')
+            need systemctl || continue
+            systemctl poweroff
+            exit $?
+            ;;
+        *)
+            exit 0
+            ;;
+    esac
+done

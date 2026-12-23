@@ -19,10 +19,8 @@ gui:
       - 'ebdbb2'
     searchingActiveBorderColor:
       - 'd79921'
-
-  authorColors:
-    '*': '98971a'
-
+    authorColors:
+      '*': '98971a'
   nerdFontsVersion: "3"
   showFileTree: true
   showIcons: true
