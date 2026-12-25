@@ -216,16 +216,16 @@ _osyx_reload_nvim() {
     || _osyx_log "nvim theme reload failed"
 }
 
-# _osyx_reload_waybar() {
-#   if pgrep -x waybar >/dev/null 2>&1; then
-#     pkill -USR2 -x waybar 2>/dev/null || {
-#       pkill -x waybar 2>/dev/null
-#       waybar & disown 2>/dev/null
-#     }
-#   else
-#     waybar & disown 2>/dev/null
-#   fi
-# }
+ _osyx_reload_waybar() {
+   if pgrep -x waybar >/dev/null 2>&1; then
+     pkill -USR2 -x waybar 2>/dev/null || {
+       pkill -x waybar 2>/dev/null
+       waybar & disown 2>/dev/null
+     }
+   else
+     waybar & disown 2>/dev/null
+   fi
+ }
 
 _osyx_reload_bemenu() {
   chmod +x "$HOME/.local/bin/bemenu/bm-run" 2>/dev/null || true

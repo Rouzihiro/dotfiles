@@ -1,0 +1,8 @@
+{
+    "include": ["~/.config/waybar/config.jsonc"],
+    "modules-center": [
+        "custom/quick-actions",
+        "sway/workspaces",
+        "tray"
+    ]
+}

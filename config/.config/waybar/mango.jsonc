@@ -1,0 +1,14 @@
+{
+    "include": ["~/.config/waybar/config.jsonc"],
+    "modules-center": [
+        "custom/quick-actions",
+        "mango/workspaces",
+        "tray"
+    ],
+    "mango/workspaces": {
+        "format": "{icon}",
+        "hide-empty": true,
+        "on-click": "activate",
+        "on-click-right": "toggle"
+    }
+}

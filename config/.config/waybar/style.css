@@ -1,28 +1,25 @@
-@import "../zorro/current/theme/waybar.css";
+@import "./colors.css";
 
-/* -------------------- Global opacity control -------------------- */
-/* -------------------- Opacity variants for theme colors -------------------- */
-@define-color bg_opacity          alpha(@bg, 0.8);
-@define-color fg_opacity          alpha(@fg, 0.8);
-@define-color foreground_opacity  alpha(@foreground, 0.8);
+@define-color bg_opacity alpha(@bg, 0.8);
+@define-color fg_opacity alpha(@fg, 0.8);
+@define-color foreground_opacity alpha(@foreground, 0.8);
 @define-color bordercolor_opacity alpha(@bordercolor, 0.8);
-@define-color highlight_opacity   alpha(@highlight, 0.8);
-@define-color alert_opacity       alpha(@alert, 0.8);
+@define-color highlight_opacity alpha(@highlight, 0.8);
+@define-color alert_opacity alpha(@alert, 0.8);
 @define-color activegreen_opacity alpha(@activegreen, 0.8);
-@define-color disabled_opacity    alpha(@disabled, 0.8);
+@define-color disabled_opacity alpha(@disabled, 0.8);
 
-/* -------------------- Window styling -------------------- */
 window {
     background: transparent;
- 		border: none;
- 		border-radius: 0;
- 		font-family: "JetBrainsMono Nerd Font Propo";
- 		font-size: 12px;
+    border: none;
+    border-radius: 0;
+    font-family: "JetBrainsMono Nerd Font Propo";
+    font-size: 16px;
     font-weight: 500;
- 		min-height: 0;
+    min-height: 0;
 }
 
-/* -------------------- General module styling -------------------- */
+/* General modules */
 #pulseaudio,
 #temperature,
 #backlight,
@@ -47,30 +44,32 @@ window {
 #custom-gpu,
 #custom_notification {
     border-radius: 10px;
-    padding: 4px 5px; 
+    padding: 5px 8px;
     background-color: alpha(@bg, 0.6);
     color: @fg;
     border: 1px solid @bg;
-    font-size: 12px;
+    font-size: 15px;
     font-weight: 500;
 }
 
-/* -------------------- Tray specific spacing -------------------- */
+/* Tray */
 #tray {
-    margin-left: 5px;
-    margin-right: 8px;
+    margin-left: 6px;
+    margin-right: 10px;
 }
 
-#language { 
+/* Language */
+#language {
     background-color: alpha(@bg, 0.6);
     border-radius: 10px;
     border: 1px solid @bg;
-    padding: 0px 5px;
+    padding: 3px 7px;
     color: @fg;
-    font-size: 12px;
+    font-size: 15px;
     font-weight: 500;
 }
 
+/* Battery */
 #battery {
     color: @green;
 }
@@ -84,59 +83,55 @@ window {
     animation-direction: alternate;
 }
 
-
-/* -------------------- Divider styling -------------------- */
+/* Divider */
 #custom-divider {
-    font-size: 14px;
+    font-size: 16px;
     font-weight: bold;
     color: @bg;
 }
 
+/* Launcher */
 #custom-launcher {
     background-color: alpha(@bg, 0.6);
     color: @fg;
-    padding: 1px 12px;
+    padding: 2px 14px;
     border-radius: 12px;
     border: 1px solid @bg;
-    font-size: 18px;
+    font-size: 22px;
 }
 
+/* Quick actions */
 #custom-quick-actions {
-		background-color: alpha(@bg, 0.6);
-		color: @fg;
-  	border-radius: 10px;
-		border: 1px solid @bg;
-    font-size: 12px;
-		padding: 4px 10px;
-    /* font-weight: bold; */
+    background-color: alpha(@bg, 0.6);
+    color: @fg;
+    border-radius: 10px;
+    border: 1px solid @bg;
+    font-size: 16px;
+    padding: 5px 12px;
 }
 
-
-/* -------------------- Workspaces container -------------------- */
-
+/* Workspaces */
 #workspaces {
-    border-radius: 12px;
-    padding: 0px 6px;
+    border-radius: 14px;
+    padding: 0px 8px;
 }
-
-/* -------------------- Workspaces buttons -------------------- */
 
 #workspaces button {
     background-color: @bordercolor_opacity;
     border-radius: 12px;
-		border: 2px solid @bg;
-    padding: 2px 0px;
-    margin: 0px 2px;
+    border: 2px solid @bg;
+    padding: 4px 0px;
+    margin: 0px 3px;
     color: @fg;
     font-weight: bold;
-    font-size: 12px;
-		min-width: 44px;
+    font-size: 18px;
+    min-width: 56px;
+    min-height: 34px;
 }
 
-/* -------------------- Active/focused workspace buttons -------------------- */
 #workspaces button.active,
 #workspaces button.focused {
     background-color: @highlight_opacity;
     font-weight: bold;
- 		padding: 2px 3px;
+    padding: 4px 5px;
 }

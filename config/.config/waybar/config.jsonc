@@ -2,7 +2,7 @@
 {
   "layer": "top",
   "position": "top",
-  "height": 33,
+  "height": 46,
   "margin-left": 10,
   "margin-right": 10,
   "margin-top": 8,
@@ -10,11 +10,10 @@
   "spacing": 2,
   "reload_style_on_change": true,
 
-  "modules-center": [
- 	"custom/quick-actions",
-		"sway/workspaces", 
-		"tray"
-	],
+"modules-center": [
+    "custom/quick-actions",
+    "tray"
+],
 
   "modules-left": [
 		"custom/launcher",
@@ -33,7 +32,7 @@
         "exec": "ls ~/Pictures/wallpapers | wc -l",
         "format": "󰸉",
         "tooltip-format": "Pick from {} wallpapers!",
-        "on-click": "rofi-wall"
+				"on-click": "~/.config/rofi/scripts/rofi-wall"
     },
 
 
@@ -43,9 +42,9 @@
     "backlight",
     "wireplumber",
     "power-profiles-daemon",
-    "sway/language",
+    "mango/language",
     "custom/separator",
-		"idle_inhibitor", 
+		"idle_inhibitor",
     "custom/bluetooth",
     "network#wifi",
  		"battery",
@@ -110,7 +109,7 @@
   },
 
   "battery": {
-  	"on-click": "rofi-power-profile",
+		"on-click": "~/.config/rofi/scripts/rofi-power-profile",
     "states": { "warning": 30, "critical": 15 },
     "format": "{capacity}% {icon}",
     "format-charging": " {capacity}%",
@@ -148,7 +147,7 @@
     "format": "{icon}",
     "format-icons": "",
     "exec-on-event": "true",
-    "on-click": "rofi-power",
+    "on-click": "~/.config/rofi/scripts/rofi-power",
     "tooltip-format": "Power Menu"
   },
 
@@ -156,10 +155,10 @@
     "format": "{icon}",
     "format-icons": "",
     "exec-on-event": "true",
-    "on-click": "rofi-bluetooth",
+		"on-click": "~/.config/rofi/scripts/rofi-bluetooth",
     "tooltip-format": "Bluetooth Menu"
   },
-   
+
     "network#wifi": {
         "format-wifi": "󰤨 {signalStrength}%",
         "format-disconnected": "󰤭 Disconnected",
