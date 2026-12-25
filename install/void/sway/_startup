@@ -17,4 +17,4 @@ exec pipewire-pulse
 exec wireplumber
 
 exec swww-daemon
-exec_always scale 1.0
+exec_always "scale 1.0 1.5"
