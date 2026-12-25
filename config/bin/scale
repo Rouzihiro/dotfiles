@@ -3,43 +3,74 @@
 set -euo pipefail
 
 die() {
-    echo "$1"
+    echo "Error: $1" >&2
     exit 1
 }
 
-command -v fzf >/dev/null || die "fzf missing"
+# ----------------------------------------
+# Dependencies
+# ----------------------------------------
+
 command -v jq >/dev/null || die "jq missing"
 
+# ----------------------------------------
+# CLI arguments
+# ----------------------------------------
+
+CLI_MODE=false
+
+if [[ $# -gt 0 ]]; then
+    CLI_MODE=true
+
+    [[ $# -le 2 ]] || die "Usage: scale [monitor_scale] [gtk_scale]"
+
+    SCALE="$1"
+    GTK_SCALE="${2:-}"
+
+    for VALUE in "$@"; do
+        [[ "$VALUE" =~ ^[0-9]+([.][0-9]+)?$ ]] ||
+            die "Invalid scale value: $VALUE"
+
+        awk -v v="$VALUE" 'BEGIN { exit !(v > 0) }' ||
+            die "Scale must be greater than zero: $VALUE"
+    done
+else
+    command -v fzf >/dev/null || die "fzf missing"
+fi
 
 # ----------------------------------------
 # Detect backend + monitors
 # ----------------------------------------
 
-if command -v hyprctl >/dev/null && hyprctl monitors -j >/dev/null 2>&1; then
+if command -v hyprctl >/dev/null &&
+   hyprctl monitors -j >/dev/null 2>&1; then
 
     BACKEND="hypr"
-
     MONITOR_DATA=$(hyprctl monitors -j)
-
-    MONITOR=$(
-        echo "$MONITOR_DATA" |
-        jq -r '.[] |
-        "\(.name)\tCurrent:\(.width)x\(.height) Scale:\(.scale)"' |
-        column -t |
-        fzf --prompt="Monitor > " |
-        awk '{print $1}'
-    )
 
 else
 
     command -v wlr-randr >/dev/null || die "wlr-randr missing"
 
     BACKEND="wlroots"
+    MONITOR_DATA=$(wlr-randr --json)
+
+fi
+
+# ----------------------------------------
+# Monitor selection
+# ----------------------------------------
+
+if [[ "$CLI_MODE" == true ]]; then
+
+    MONITOR=$(echo "$MONITOR_DATA" | jq -r '.[0].name // empty')
+
+else
 
     MONITOR=$(
-        wlr-randr --json |
+        echo "$MONITOR_DATA" |
         jq -r '.[] |
-        "\(.name)\tCurrent:\(.current_mode.width)x\(.current_mode.height) Scale:\(.scale)"' |
+        "\(.name)\tCurrent:\(.width // .current_mode.width)x\(.height // .current_mode.height) Scale:\(.scale)"' |
         column -t |
         fzf --prompt="Monitor > " |
         awk '{print $1}'
@@ -47,44 +78,74 @@ else
 
 fi
 
+[[ -n "$MONITOR" ]] || exit 0
 
-[ -z "$MONITOR" ] && exit 0
+# ----------------------------------------
+# Current resolution
+# ----------------------------------------
 
+if [[ "$BACKEND" == "hypr" ]]; then
+
+    CURRENT_MODE=$(
+        hyprctl monitors -j |
+        jq -r --arg MON "$MONITOR" '
+        .[] | select(.name==$MON) |
+        "\(.width)x\(.height)@\(.refreshRate)Hz"
+        '
+    )
+
+else
+
+    CURRENT_MODE=$(
+        wlr-randr --json |
+        jq -r --arg MON "$MONITOR" '
+        .[] | select(.name==$MON) |
+        "\(.current_mode.width)x\(.current_mode.height)"
+        '
+    )
+
+fi
 
 # ----------------------------------------
 # Choose resolution
 # ----------------------------------------
 
-if [ "$BACKEND" = "wlroots" ]; then
+if [[ "$CLI_MODE" == false ]]; then
 
-    RESOLUTION=$(
-        wlr-randr --json |
-        jq -r --arg MON "$MONITOR" '
-        .[] |
-        select(.name==$MON) |
-        .modes[] |
-        "\(.width)x\(.height) @ \(.refresh)Hz"' |
-        sort -u |
-        fzf --prompt="Resolution > " |
-        awk '{print $1}'
-    )
+    if [[ "$BACKEND" == "wlroots" ]]; then
+
+        RESOLUTION=$(
+            wlr-randr --json |
+            jq -r --arg MON "$MONITOR" '
+            .[] |
+            select(.name==$MON) |
+            .modes[] |
+            "\(.width)x\(.height) @ \(.refresh)Hz"' |
+            sort -u |
+            fzf --prompt="Resolution > " |
+            awk '{print $1}'
+        )
+
+    else
+
+        RESOLUTION=$(
+            hyprctl monitors -j |
+            jq -r --arg MON "$MONITOR" '
+            .[] |
+            select(.name==$MON) |
+            .availableModes[]' |
+            fzf --prompt="Resolution > "
+        )
+
+    fi
+
+    [[ -n "$RESOLUTION" ]] || exit 0
 
 else
 
-    RESOLUTION=$(
-        hyprctl monitors -j |
-        jq -r --arg MON "$MONITOR" '
-        .[] |
-        select(.name==$MON) |
-        .availableModes[]' |
-        fzf --prompt="Resolution > "
-    )
+    RESOLUTION="$CURRENT_MODE"
 
 fi
-
-
-[ -z "$RESOLUTION" ] && exit 0
-
 
 # ----------------------------------------
 # Choose scale
@@ -92,65 +153,89 @@ fi
 
 choose_scale() {
 
-    TITLE="$1"
+    local TITLE="$1"
+    local VALUE
 
     VALUE=$(
         printf "%s\n" \
-        0.5 \
-        0.8 \
-        1 \
-        1.25 \
-        1.5 \
-        1.75 \
-        2 \
-        2.25 \
-        2.5 \
-        "Custom value" |
+            0.5 \
+            0.8 \
+            1 \
+            1.25 \
+            1.5 \
+            1.75 \
+            2 \
+            2.25 \
+            2.5 \
+            "Custom value" |
         fzf --prompt="$TITLE > "
     )
 
-    if [ "$VALUE" = "Custom value" ]; then
+    [[ -n "$VALUE" ]] || return 1
+
+    if [[ "$VALUE" == "Custom value" ]]; then
         read -rp "Enter value: " VALUE
     fi
+
+    [[ "$VALUE" =~ ^[0-9]+([.][0-9]+)?$ ]] ||
+        die "Invalid scale value: $VALUE"
+
+    awk -v v="$VALUE" 'BEGIN { exit !(v > 0) }' ||
+        die "Scale must be greater than zero"
 
     echo "$VALUE"
 }
 
+# ----------------------------------------
+# Monitor scale
+# ----------------------------------------
 
-SCALE=$(choose_scale "Monitor scale")
-
+if [[ "$CLI_MODE" == false ]]; then
+    SCALE=$(choose_scale "Monitor scale") || exit 0
+fi
 
 # ----------------------------------------
 # GTK scale
 # ----------------------------------------
 
-GTK_SCALE=$(choose_scale "GTK text scale")
+if [[ "$CLI_MODE" == false ]]; then
 
+    GTK_SCALE=$(choose_scale "GTK text scale") || exit 0
+
+elif [[ -z "$GTK_SCALE" ]]; then
+
+    GTK_SCALE=$(choose_scale "GTK text scale") || exit 0
+
+fi
 
 # ----------------------------------------
 # Confirmation
 # ----------------------------------------
 
-echo
-echo "Apply:"
-echo
-echo "Monitor : $MONITOR"
-echo "Mode    : $RESOLUTION"
-echo "Scale   : $SCALE"
-echo "GTK     : $GTK_SCALE"
-echo
+if [[ "$CLI_MODE" == false ]]; then
 
-read -rp "Continue? [y/N] " ANSWER
+    echo
+    echo "Apply:"
+    echo
+    echo "Monitor : $MONITOR"
+    echo "Mode    : $RESOLUTION"
+    echo "Scale   : $SCALE"
+    echo "GTK     : $GTK_SCALE"
+    echo
 
-[[ "$ANSWER" =~ ^[Yy]$ ]] || exit 0
+    read -rp "Continue? [y/N] " ANSWER
 
+    [[ "$ANSWER" =~ ^[Yy]$ ]] || exit 0
 
+fi
 
 # ----------------------------------------
 # Apply changes
 # ----------------------------------------
 
-if [ "$BACKEND" = "hypr" ]; then
+echo "Applying display settings..."
+
+if [[ "$BACKEND" == "hypr" ]]; then
 
     hyprctl keyword monitor \
         "$MONITOR,$RESOLUTION,auto,$SCALE"
@@ -159,15 +244,17 @@ else
 
     wlr-randr \
         --output "$MONITOR" \
-        --mode "$RESOLUTION" \
         --scale "$SCALE"
 
 fi
-
 
 gsettings set \
     org.gnome.desktop.interface \
     text-scaling-factor "$GTK_SCALE" 2>/dev/null || true
 
-
+echo
 echo "Display settings applied."
+echo "Monitor : $MONITOR"
+echo "Mode    : $RESOLUTION"
+echo "Scale   : $SCALE"
+echo "GTK     : $GTK_SCALE"
