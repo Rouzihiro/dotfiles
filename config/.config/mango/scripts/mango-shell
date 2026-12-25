@@ -1,0 +1,114 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
+SOCK="$RUNTIME_DIR/mango-shell.sock"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
+BIN="$REPO_DIR/mango-shell-rs/target/release/mango-shell-rs"
+
+send_cmd() {
+    python3 - "$SOCK" "$*" <<'PY'
+import socket, sys
+sock_path, msg = sys.argv[1], sys.argv[2]
+with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as s:
+    s.settimeout(1.5)
+    s.connect(sock_path)
+    s.sendall((msg + "\n").encode("utf-8"))
+    s.recv(64)
+PY
+}
+
+start_daemon() {
+    setsid -f "$BIN" "$@" </dev/null >/dev/null 2>&1
+}
+
+wait_and_send() {
+    for _ in $(seq 1 120); do
+        if [ -S "$SOCK" ] && send_cmd "$1" 2>/dev/null; then
+            return 0
+        fi
+        sleep 0.025
+    done
+    return 1
+}
+
+cmd="${1:-daemon}"
+arg="${2:-}"
+
+case "$cmd" in
+    daemon)
+        if [ -S "$SOCK" ] && send_cmd "" 2>/dev/null; then
+            exit 0
+        fi
+        start_daemon
+        wait_and_send ""
+        ;;
+    close|quit|reload-theme|capture)
+        if [ -S "$SOCK" ]; then
+            send_cmd "$cmd" 2>/dev/null || true
+        fi
+        ;;
+    show-desktop)
+        msg="show-desktop"
+        if [ -n "$arg" ]; then
+            msg="show-desktop $arg"
+        fi
+        if [ -S "$SOCK" ]; then
+            send_cmd "$msg" 2>/dev/null || true
+        fi
+        ;;
+    minimize)
+        msg="minimize"
+        if [ -n "$arg" ]; then
+            msg="minimize $arg"
+        fi
+        if [ -S "$SOCK" ]; then
+            send_cmd "$msg" 2>/dev/null || true
+        fi
+        ;;
+    restore-minimized)
+        msg="restore-minimized"
+        if [ -n "$arg" ]; then
+            msg="restore-minimized $arg"
+        fi
+        if [ -S "$SOCK" ]; then
+            send_cmd "$msg" 2>/dev/null || true
+        fi
+        ;;
+    restart)
+        if [ -S "$SOCK" ]; then
+            send_cmd "quit" 2>/dev/null || true
+        fi
+        sleep 0.4
+        pkill -x mango-shell-rs 2>/dev/null || true
+        sleep 0.1
+        start_daemon --no-restore
+        wait_and_send ""
+        ;;
+    refresh)
+        target="${arg:-all}"
+        if [ -S "$SOCK" ]; then
+            send_cmd "refresh $target" 2>/dev/null || true
+        fi
+        ;;
+    media)
+        act="${arg:-play-pause}"
+        if [ -S "$SOCK" ]; then
+            send_cmd "media $act" 2>/dev/null || true
+        fi
+        ;;
+    toggle|open)
+        target="${arg:-apps}"
+        msg="$cmd $target"
+        if [ -S "$SOCK" ] && send_cmd "$msg" 2>/dev/null; then
+            exit 0
+        fi
+        start_daemon
+        wait_and_send "$msg"
+        ;;
+    *)
+        echo "Usage: mango-shell {daemon|restart|toggle <apps|network|audio|display|fan|powerprofile|wallpaper|calendar|minimized|power|layout>|open <menu>|capture|show-desktop [monitor]|minimize [client_id]|restore-minimized [client_id]|media <play-pause|next|prev|stop>|refresh <fan|powerprofile|brightness|audio|network|media|all>|reload-theme|close|quit}" >&2
+        exit 2
+        ;;
+esac
