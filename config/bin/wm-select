@@ -38,9 +38,10 @@ while true; do
 
     choice="$(
         printf '%s\n' \
-            ' Qtile (Wayland)' \
             ' Sway (Wayland)' \
+						' Mango (Wayland)' \
             ' Hyprland (Wayland)' \
+						' Qtile (Wayland)' \
             '󰍹 DWM-Titus (X11)' \
             '󰓅 DWM Gaming (X11)' \
             ' Shell' \
@@ -55,17 +56,21 @@ while true; do
     )" || exit 0
 
     case "$choice" in
-        ' Qtile (Wayland)')
-            need qtile || continue
-            launch_logged qtile qtile start -b wayland
-            ;;
-        ' Sway (Wayland)')
+       ' Sway (Wayland)')
             need sway || continue
             launch_logged sway sway
+            ;;
+        ' Mango (Wayland)')
+            need mango || continue
+            launch_logged mango mango
             ;;
         ' Hyprland (Wayland)')
             need Hyprland || continue
             launch_logged hyprland Hyprland
+            ;;
+        ' Qtile (Wayland)')
+            need qtile || continue
+            launch_logged qtile qtile start -b wayland
             ;;
         '󰍹 DWM-Titus (X11)')
             need startx || continue
