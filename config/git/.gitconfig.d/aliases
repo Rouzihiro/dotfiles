@@ -53,3 +53,13 @@
     # usage: git relnotes 0.3.4
     # opens current release body in nvim and pushes edits back
     relnotes = "!f() { v=\"$1\"; [ -z \"$v\" ] && { echo \"usage: git relnotes <version>\"; exit 1; }; gh release view \"v$v\" --json body --jq '.body' > /tmp/relnotes.md && nvim /tmp/relnotes.md && gh release edit \"v$v\" --notes-file /tmp/relnotes.md; }; f"
+
+    # GitHub repository creation
+    # usage: git pub  (create public repo and push)
+    # usage: git priv (create private repo and push)
+    pub = "!gh repo create \"$(basename \"$PWD\")\" --public --source=. --remote=origin --push"
+    priv = "!gh repo create \"$(basename \"$PWD\")\" --private --source=. --remote=origin --push"
+
+    # GitHub repository creation (SSH)
+		# pub = "!gh repo create \"$(basename \"$PWD\")\" --public --source=. --remote=origin --push --git-protocol ssh"
+		# priv = "!gh repo create \"$(basename \"$PWD\")\" --private --source=. --remote=origin --push --git-protocol ssh"

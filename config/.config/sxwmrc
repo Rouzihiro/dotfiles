@@ -1,0 +1,130 @@
+#!/bin/sh
+# Colour Themes:
+# focused_border_colour    : #000000
+focused_border_colour    : #717394
+unfocused_border_colour  : #444444
+
+# focused_border_colour    : #ffffff
+# unfocused_border_colour  : #444444
+# swap_border_colour       : #eeeeee
+
+#
+# General Options:
+# gaps                    : 20
+border_width            : 2
+gaps                    : 10
+# border_width            : 1
+master_width            : 60
+resize_master_amount    : 1
+move_window_amount      : 50
+resize_window_amount    : 50
+snap_distance           : 5
+motion_throttle         : 144
+should_float            : "Thunar", "filezilla", "sxiv", "pcmanfm", "xarchiver", "spotify", "virt-manager", "qemu", "qemu-system-x86_64", "Anki"
+new_win_focus           : true
+warp_cursor             : true
+floating_on_top         : true
+new_win_master          : false
+# exec                    : "autostart"
+start_fullscreen        : "mpv"
+
+# Keybinds:
+mod_key : super
+
+# Application Launchers:
+bind : mod + Return : "kitty"
+bind : mod + alt + Return : "st"
+
+bind : mod + alt + b : "xdg-open https://"
+bind : mod + b : "$HOME/.config/rofi/scripts/rofi-bookmarks"
+
+bind : mod + space : "rofi -matching prefix -modi drun -show drun -font 'Linux Libertine Mono O 12' -show-icons"
+
+bind : mod + s : "screenshot-x11 gui"
+bind : mod + alt + s : "screenshot-x11 screen"
+bind : mod + shift + s : "screenshot-x11 clip"
+
+bind : mod + e : "thunar"
+
+# Notes / OCR
+bind : mod + n : "kitty fzf-notes"
+bind : mod + o : "ocr"
+
+bind : XF86AudioRaiseVolume : "amixer set Master 1%+"
+bind : XF86AudioLowerVolume : "amixer set Master 1%-"
+bind : XF86AudioMute : "playerctl play-pause"
+
+bind : XF86MonBrightnessUp : "brightnessctl set 10%+"
+bind : XF86MonBrightnessDown : "brightnessctl set 10%-"
+
+# Window Management:
+call : mod + q : close_window
+call : mod + shift + e : quit
+call : mod + c : centre_window
+call : mod + m : toggle_monocle
+
+# Focus Movement:
+call : mod + k : focus_next
+call : mod + j : focus_prev
+
+# Monitor Focus:
+call : mod + i : focus_prev_mon
+# call : mod + o : focus_next_mon
+
+# Move Window Between Monitors:
+call : mod + shift + i : move_prev_mon
+call : mod + shift + o : move_prev_mon
+
+# Master/Stack Movement
+call : mod + ctrl + i : master_next
+call : mod + ctrl + o : master_prev
+
+# Master Area Resize
+call : mod + l : master_increase
+call : mod + h : master_decrease
+
+# Keyboard Window Management
+call : mod + shift + k : move_win_up
+call : mod + shift + j : move_win_down
+call : mod + shift + h : move_win_left
+call : mod + shift + l : move_win_right
+
+call : ctrl + mod + shift + k : resize_win_up
+call : ctrl + mod + shift + j : resize_win_down
+call : ctrl + mod + shift + h : resize_win_left
+call : ctrl + mod + shift + l : resize_win_right
+
+# Gaps
+call : mod + equal : increase_gaps
+call : mod + minus : decrease_gaps
+
+# Floating/Fullscreen
+call : mod + shift + space : toggle_floating
+call : mod + alt + space : global_floating
+call : mod + f : fullscreen
+
+# Reload Config
+call : mod + r : reload_config
+
+# Workspaces (1-9)
+
+call : mod + Tab             : switch_previous_workspace
+
+workspace : mod + 1          : move 1
+workspace : mod + shift + 1  : swap 1
+workspace : mod + 2          : move 2
+workspace : mod + shift + 2  : swap 2
+workspace : mod + 3          : move 3
+workspace : mod + shift + 3  : swap 3
+workspace : mod + 4          : move 4
+workspace : mod + shift + 4  : swap 4
+workspace : mod + 5          : move 5
+workspace : mod + shift + 5  : swap 5
+workspace : mod + 6          : move 6
+workspace : mod + shift + 6  : swap 6
+workspace : mod + 7          : move 7
+workspace : mod + shift + 7  : swap 7
+workspace : mod + 8          : move 8
+workspace : mod + shift + 8  : swap 8
+workspace : mod + 9          : move 9
+workspace : mod + shift + 9  : swap 9

@@ -1,0 +1,122 @@
+#!/usr/bin/env bash
+# ~/.local/bin/gaming
+# Usage: gaming                    -> fzf menu
+#        gaming on                 -> stop optional services
+#        gaming off                -> restart optional services
+#        gaming battle-station     -> gaming on + x11-touchpad-fix
+#        gaming x11-touchpad-fix   -> X access + touchpad tweaks only
+
+set -u
+
+SERVICES=(
+  gvfs-daemon.service
+  xdg-desktop-portal.service
+  xdg-document-portal.service
+  xdg-permission-store.service
+  at-spi-dbus-bus.service
+)
+
+usage() {
+  echo "Usage: $(basename "$0") [on|off|battle-station|x11-touchpad-fix]" >&2
+  exit 1
+}
+
+x11_touchpad_fix() {
+  echo "== Allowing local user access to X server =="
+  xhost "+SI:localuser:$(whoami)"
+
+  echo
+  echo "== Touchpad tweaks =="
+  # Keep touchpad active while typing
+  xinput list --name-only | while read -r dev; do
+    if xinput list-props "$dev" 2>/dev/null | grep -qF "libinput Disable While Typing Enabled"; then
+      xinput set-prop "$dev" "libinput Disable While Typing Enabled" 0
+      echo "Disabled typing lockout on: $dev"
+    fi
+  done
+
+  # Enable tap-to-click
+  xinput list --name-only | while read -r dev; do
+    if xinput list-props "$dev" 2>/dev/null | grep -qF "libinput Tapping Enabled"; then
+      xinput set-prop "$dev" "libinput Tapping Enabled" 1
+      echo "Enabled tap-to-click on: $dev"
+    fi
+  done
+}
+
+gaming_on_only() {
+  echo "== Stopping optional user services =="
+  for svc in "${SERVICES[@]}"; do
+    state=$(systemctl --user is-active "$svc" 2>/dev/null || true)
+    if [ "$state" = "active" ]; then
+      echo "Stopping $svc ..."
+      systemctl --user stop "$svc" || echo "  (failed to stop $svc)"
+    else
+      echo "Skipping $svc (state: ${state:-unknown})"
+    fi
+  done
+
+  echo
+  echo "== Running user services =="
+  systemctl --user list-units --type=service --state=running --no-legend --no-pager
+}
+
+gaming_on() {
+  gaming_on_only
+}
+
+battle_station() {
+  gaming_on_only
+  echo
+  x11_touchpad_fix
+}
+
+gaming_off() {
+  echo "== Restarting optional user services =="
+  # Order matters: start dependencies first
+  for svc in at-spi-dbus-bus.service xdg-permission-store.service xdg-document-portal.service xdg-desktop-portal.service gvfs-daemon.service; do
+    state=$(systemctl --user is-active "$svc" 2>/dev/null || true)
+    if [ "$state" != "active" ]; then
+      echo "Starting $svc ..."
+      systemctl --user start "$svc" || echo "  (failed to start $svc)"
+    else
+      echo "Skipping $svc (already active)"
+    fi
+  done
+
+  echo
+  echo "== Running user services =="
+  systemctl --user list-units --type=service --state=running --no-legend --no-pager
+}
+
+fzf_menu() {
+  if ! command -v fzf >/dev/null 2>&1; then
+    echo "fzf not found; falling back to usage." >&2
+    usage
+  fi
+
+  local choice
+  choice=$(printf '%s\n' \
+    '🟢  gaming on' \
+    '🔴  gaming off' \
+    '⚔️  battle station' \
+    '🖱️  x11-touchpad-fix' \
+    | fzf --prompt='gaming > ' --height=12 --reverse --no-info 2>/dev/null || true)
+
+  case "$choice" in
+    *"gaming on")         gaming_on ;;
+    *"gaming off")        gaming_off ;;
+    *"battle station")    battle_station ;;
+    *"x11-touchpad-fix")  x11_touchpad_fix ;;
+    *)                    exit 0 ;;
+  esac
+}
+
+case "${1:-}" in
+  on)                gaming_on ;;
+  off)               gaming_off ;;
+  battle-station)    battle_station ;;
+  x11-touchpad-fix)  x11_touchpad_fix ;;
+  "")                fzf_menu ;;
+  *)                 usage ;;
+esac

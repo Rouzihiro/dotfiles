@@ -43,6 +43,7 @@ while true; do
             ' Hyprland (Wayland)' \
 						' Qtile (Wayland)' \
             '󰍹 DWM-Titus (X11)' \
+						'󰍹 DWM-Titus (No Quickshell)' \
             '󰓅 DWM Gaming (X11)' \
             ' Shell' \
             '⏻ Reboot' \
@@ -92,6 +93,17 @@ while true; do
             launch_logged dwm-gaming startx "$DWM_SESSION" -- -keeptty
             unset DWM_GAMING_MODE DWM_AUTOSTART_NO_INPUT_WATCH
             ;;
+					'󰍹 DWM-Titus (No Quickshell)')
+							need startx || continue
+						if [[ ! -x "$DWM_SESSION" ]]; then
+							die "DWM-Titus launcher is missing or not executable: $DWM_SESSION"
+							continue
+						fi
+							unset DWM_GAMING_MODE DWM_AUTOSTART_NO_INPUT_WATCH
+							export DWM_DISABLE_QUICKSHELL=1
+							launch_logged dwm-no-qs startx "$DWM_SESSION" -- -keeptty
+							unset DWM_DISABLE_QUICKSHELL
+						;;
         ' Shell')
             exit 0
             ;;

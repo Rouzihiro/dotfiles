@@ -1,0 +1,7 @@
+sxwm
+maim
+xorg-xrandr
+xclip
+xdotool
+# libnotify
+xdg-user-dirs
